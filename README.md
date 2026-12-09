@@ -41,7 +41,7 @@ Or straight from a CDN with an import map, with no build step:
     "three/": "https://esm.sh/three@0.180.0/",
     "@sparkjsdev/spark": "https://esm.sh/@sparkjsdev/spark@2.4.0?external=three",
     "proj4": "https://esm.sh/proj4@2.19.10",
-    "maplibre-gl-webodm-splat": "https://cdn.jsdelivr.net/gh/MiroRavaProj/maplibre-gl-webodm-splat@v0.1.0/src/index.js"
+    "maplibre-gl-webodm-splat": "https://cdn.jsdelivr.net/gh/MiroRavaProj/maplibre-gl-webodm-splat@v0.1.1/src/index.js"
   }
 }
 </script>
@@ -127,6 +127,7 @@ splats.setHeight("absolute");      // WebODM's own heights, e.g. over a MapLibre
 | `heightOffset` | `0` | metres |
 | `georeference` | | skip the lookup when you already have it |
 | `splatOptions` | `{}` | passed to Spark's `SplatMesh` |
+| `rendererOptions` | `{}` | passed to Spark's `SparkRenderer`. `pagedExtSplats` is on by default: WebODM splats keep absolute heights, which 16-bit positions would round to 25 cm steps |
 | `onLoad(georeference, layer)`, `onError(error)` | | |
 
 `layer.ready` (a promise), `layer.visible`, `layer.setHeight(mode, offset)`, `layer.flyTo(options)`,

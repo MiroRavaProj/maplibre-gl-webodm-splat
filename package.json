@@ -1,6 +1,6 @@
 {
   "name": "maplibre-gl-webodm-splat",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Stream Gaussian splats from a WebODM task onto a MapLibre GL JS map, georeferenced, with sign-in to the WebODM instance.",
   "type": "module",
   "main": "src/index.js",

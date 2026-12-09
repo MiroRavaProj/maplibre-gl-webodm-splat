@@ -69,6 +69,7 @@ export interface WebODMSplatLayerOptions {
   georeference?: WebODMGeoreference | null;
   /** Extra options for Spark's SplatMesh. */
   splatOptions?: Record<string, unknown>;
+  rendererOptions?: Record<string, unknown>;
   onLoad?: (georeference: WebODMGeoreference, layer: WebODMSplatLayer) => void;
   onError?: (error: Error) => void;
 }

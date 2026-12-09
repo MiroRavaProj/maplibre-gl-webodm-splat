@@ -232,7 +232,7 @@ function cameraPose(map, originMerc, unit) {
  */
 export class WebODMSplatLayer {
   constructor({ client, url, token, project, task, id = "webodm-splats", heightMode = "ground",
-                heightOffset = 0, georeference = null, splatOptions = {}, onLoad, onError } = {}) {
+                heightOffset = 0, georeference = null, splatOptions = {}, rendererOptions = {}, onLoad, onError } = {}) {
     if (!project || !task) throw new Error("WebODMSplatLayer needs a project id and a task id");
     this.id = id;
     this.type = "custom";
@@ -244,6 +244,7 @@ export class WebODMSplatLayer {
     this.heightOffset = heightOffset;
     this.georef = georeference;
     this.splatOptions = splatOptions;
+    this.rendererOptions = rendererOptions;
     this.onLoad = onLoad;
     this.onError = onError;
     this.scene = new THREE.Scene();
@@ -268,7 +269,7 @@ export class WebODMSplatLayer {
   onAdd(map, gl) {
     this.map = map;
     this.renderer = sharedRenderer(map, gl);
-    this.scene.add(new SparkRenderer({ renderer: this.renderer }));
+    this.scene.add(new SparkRenderer({ renderer: this.renderer, pagedExtSplats: true, ...this.rendererOptions }));
     this._load().catch((e) => { this._reject(e); if (this.onError) this.onError(e); else console.error(e); });
   }
 
