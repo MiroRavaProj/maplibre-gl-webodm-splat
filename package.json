@@ -1,0 +1,30 @@
+{
+  "name": "maplibre-gl-webodm-splat",
+  "version": "0.1.0",
+  "description": "Stream Gaussian splats from a WebODM task onto a MapLibre GL JS map, georeferenced, with sign-in to the WebODM instance.",
+  "type": "module",
+  "main": "src/index.js",
+  "module": "src/index.js",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": ["src", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "keywords": ["maplibre", "maplibre-gl", "webodm", "gaussian-splatting", "3dgs", "splats", "spark", "photogrammetry", "drone", "gis"],
+  "repository": {"type": "git", "url": "git+https://github.com/MiroRavaProj/maplibre-gl-webodm-splat.git"},
+  "homepage": "https://github.com/MiroRavaProj/maplibre-gl-webodm-splat#readme",
+  "bugs": "https://github.com/MiroRavaProj/maplibre-gl-webodm-splat/issues",
+  "license": "MIT",
+  "peerDependencies": {
+    "@sparkjsdev/spark": ">=2.4.0 <3",
+    "maplibre-gl": ">=5",
+    "three": ">=0.178.0"
+  },
+  "dependencies": {
+    "proj4": "^2.19.10"
+  }
+}

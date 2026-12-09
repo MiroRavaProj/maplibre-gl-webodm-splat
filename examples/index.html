@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>maplibre-gl-webodm-splat example</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css">
+<style>
+  html, body, #map { margin: 0; height: 100%; font: 14px system-ui, sans-serif; }
+  #panel { position: absolute; top: 10px; left: 10px; z-index: 2; background: #fff; padding: 10px 12px;
+           border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.25); width: 280px; }
+  #panel input, #panel select, #panel button { width: 100%; box-sizing: border-box; margin: 2px 0 8px; }
+  #panel label { display: block; }
+  #status { color: #555; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "maplibre-gl": "https://esm.sh/maplibre-gl@5",
+    "three": "https://esm.sh/three@0.180.0",
+    "three/": "https://esm.sh/three@0.180.0/",
+    "@sparkjsdev/spark": "https://esm.sh/@sparkjsdev/spark@2.4.0?external=three",
+    "proj4": "https://esm.sh/proj4@2.19.10",
+    "maplibre-gl-webodm-splat": "../src/index.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <form id="login">
+    <label>WebODM address <input name="url" value="http://localhost:8000"></label>
+    <label>Username <input name="username" autocomplete="username"></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password"></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <div id="pick" hidden>
+    <label>Project <select id="project"></select></label>
+    <label>Task <select id="task"></select></label>
+    <label><input type="checkbox" id="ortho" checked style="width:auto"> Orthophoto</label>
+  </div>
+  <div id="status"></div>
+</div>
+<script type="module">
+import maplibregl from "maplibre-gl";
+import { WebODMClient, WebODMSplatLayer, addWebODMOrthophoto } from "maplibre-gl-webodm-splat";
+
+const $ = (id) => document.getElementById(id);
+const status = (t) => $("status").textContent = t;
+const map = new maplibregl.Map({
+  container: "map", center: [0, 20], zoom: 1.5, maxPitch: 85, maxZoom: 24,
+  style: {version: 8, sources: {osm: {type: "raster", tileSize: 256, maxzoom: 19,
+            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], attribution: "© OpenStreetMap contributors"}},
+          layers: [{id: "osm", type: "raster", source: "osm"}]},
+});
+let client, splats = null, ortho = null;
+
+$("login").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try {
+    status("Signing in...");
+    await start(await WebODMClient.login(f.get("url"), f.get("username"), f.get("password")));
+  } catch (err) { status(err.message); }
+};
+
+async function listTasks() {
+  const tasks = (await client.tasks($("project").value)).filter(t => (t.available_assets || []).includes("splats.rad"));
+  $("task").innerHTML = tasks.map(t => `<option value="${t.id}">${t.name || t.id}</option>`).join("");
+  status(tasks.length ? "" : "No task with splats in this project");
+  if (tasks.length) await show();
+}
+
+async function show() {
+  if (splats) map.removeLayer(splats.id);
+  ortho?.remove();
+  ortho = null;
+  const project = $("project").value, task = $("task").value;
+  status("Loading...");
+  const georeference = await client.georeference(project, task);
+  if (georeference.orthophotoTiles && $("ortho").checked) ortho = await addWebODMOrthophoto(map, {client, project, task});
+  splats = new WebODMSplatLayer({client, project, task, georeference,
+    onLoad: () => status(""), onError: (err) => status(err.message)});
+  map.addLayer(splats);
+  splats.flyTo();
+}
+
+async function start(c) {
+  client = c;
+  const projects = await client.projects();
+  $("project").innerHTML = projects.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+  $("login").hidden = true;
+  $("pick").hidden = false;
+  const q = new URLSearchParams(location.search);
+  if (q.get("project")) $("project").value = q.get("project");
+  await listTasks();
+}
+
+const q = new URLSearchParams(location.search);
+if (q.get("webodm") && q.get("jwt")) start(new WebODMClient(q.get("webodm"), {token: q.get("jwt")})).catch(err => status(err.message));
+
+$("project").onchange = listTasks;
+$("task").onchange = show;
+$("ortho").onchange = show;
+</script>
+</body>
+</html>
